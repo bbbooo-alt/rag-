@@ -40,4 +40,16 @@ export const batchUploadDocuments = (files, onUploadProgress) => {
 
 export const batchDeleteDocuments = (ids) => api.post('/documents/batch/delete', { ids });
 
+// 检索相关API
+export const searchDocuments = (query, topK = 5, searchType = 'vector', documentIds = null) => {
+  return api.post('/search', {
+    query,
+    top_k: topK,
+    search_type: searchType,
+    document_ids: documentIds
+  });
+};
+
+export const getSearchTypes = () => api.get('/search/types');
+
 export default api;

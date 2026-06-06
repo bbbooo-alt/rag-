@@ -17,10 +17,15 @@ Elasticsearch 服务 - 封装全文索引和搜索逻辑
 - 字段：content（text，全文搜索）、metadata（keyword）
 """
 
+import logging
+from datetime import datetime
 from typing import List, Optional, Dict, Any
 from dataclasses import dataclass
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
+
+# 配置日志
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -165,7 +170,7 @@ class ElasticsearchService:
                 "document_id": record.document_id,
                 "chunk_level": record.chunk_level,
                 "metadata": record.metadata,
-                "indexed_at": "now"
+                "indexed_at": datetime.utcnow().isoformat() + "Z"  # ISO 8601 格式 UTC 时间
             }
             
             self.client.index(
@@ -175,7 +180,7 @@ class ElasticsearchService:
             )
             return True
         except Exception as e:
-            print(f"Index document error: {e}")
+            logger.error(f"Index document error: {e}")
             return False
     
     def index_documents(self, records: List[IndexRecord]) -> int:
@@ -192,6 +197,8 @@ class ElasticsearchService:
             return 0
         
         actions = []
+        # 批量索引使用统一的时间戳
+        current_time = datetime.utcnow().isoformat() + "Z"
         for record in records:
             action = {
                 "_index": self.INDEX_NAME,
@@ -202,7 +209,7 @@ class ElasticsearchService:
                     "document_id": record.document_id,
                     "chunk_level": record.chunk_level,
                     "metadata": record.metadata,
-                    "indexed_at": "now"
+                    "indexed_at": current_time  # ISO 8601 格式 UTC 时间
                 }
             }
             actions.append(action)
@@ -216,7 +223,7 @@ class ElasticsearchService:
             )
             return success
         except Exception as e:
-            print(f"Bulk index error: {e}")
+            logger.error(f"Bulk index error: {e}")
             return 0
     
     def delete_by_document(self, document_id: int) -> int:
@@ -244,7 +251,7 @@ class ElasticsearchService:
             )
             return result.get("deleted", 0)
         except Exception as e:
-            print(f"Delete by document error: {e}")
+            logger.error(f"Delete by document error: {e}")
             return 0
     
     def delete_by_chunk_ids(self, chunk_ids: List[int]) -> int:
@@ -275,7 +282,7 @@ class ElasticsearchService:
             )
             return result.get("deleted", 0)
         except Exception as e:
-            print(f"Delete by chunk ids error: {e}")
+            logger.error(f"Delete by chunk ids error: {e}")
             return 0
     
     def search(
@@ -372,7 +379,7 @@ class ElasticsearchService:
             return results
             
         except Exception as e:
-            print(f"Search error: {e}")
+            logger.error(f"Search error: {e}")
             return []
     
     def get_stats(self) -> Dict[str, Any]:
@@ -387,7 +394,7 @@ class ElasticsearchService:
                 "index_size": stats["indices"][self.INDEX_NAME]["total"]["store"]["size_in_bytes"]
             }
         except Exception as e:
-            print(f"Get stats error: {e}")
+            logger.error(f"Get stats error: {e}")
             return {"index_name": self.INDEX_NAME, "total_docs": 0, "index_size": 0}
     
     def health_check(self) -> bool:

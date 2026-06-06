@@ -6,12 +6,12 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     
-    # MySQL配置（本项目专用容器，端口3308）
+    # MySQL配置（使用 file-manager-mysql 容器，端口3308）
     MYSQL_HOST: str = "localhost"
     MYSQL_PORT: int = 3308
     MYSQL_USER: str = "root"
     MYSQL_PASSWORD: str = "root"
-    MYSQL_DB: str = "file_manager"
+    MYSQL_DB: str = "rag_db"
     
     # 上传配置
     UPLOAD_DIR: str = "uploads/originals"

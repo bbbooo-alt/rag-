@@ -2,9 +2,11 @@ import React, { useEffect, useState, useCallback } from 'react';
 import UploadZone from './components/UploadZone';
 import DocumentList from './components/DocumentList';
 import DocumentViewer from './components/DocumentViewer';
+import SearchChat from './components/SearchChat';
 import { listDocuments } from './services/api';
 
 function App() {
+  const [activeTab, setActiveTab] = useState('documents'); // 'documents' | 'search'
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState(null);
@@ -87,126 +89,175 @@ function App() {
               文档管理中心
             </h1>
           </div>
+          
+          {/* 导航标签 */}
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              onClick={() => setActiveTab('documents')}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid',
+                borderColor: activeTab === 'documents' ? 'var(--accent)' : 'var(--border-color)',
+                background: activeTab === 'documents' ? 'var(--accent)' : 'transparent',
+                color: activeTab === 'documents' ? 'var(--bg-primary)' : 'var(--text-secondary)',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                fontWeight: 500,
+              }}
+            >
+              📄 文档管理
+            </button>
+            <button
+              onClick={() => setActiveTab('search')}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid',
+                borderColor: activeTab === 'search' ? 'var(--accent)' : 'var(--border-color)',
+                background: activeTab === 'search' ? 'var(--accent)' : 'transparent',
+                color: activeTab === 'search' ? 'var(--bg-primary)' : 'var(--text-secondary)',
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                fontWeight: 500,
+              }}
+            >
+              🔍 智能检索
+            </button>
+          </div>
+          
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
             共 {total} 个文档
           </div>
         </div>
       </header>
 
-      <main style={{
-        maxWidth: '960px',
-        margin: '0 auto',
-        padding: '32px 24px 64px',
-      }}>
-        <UploadZone onUploadSuccess={fetchDocs} />
-
-        <div style={{
-          display: 'flex',
-          gap: '12px',
-          marginBottom: '20px',
-          flexWrap: 'wrap',
-          alignItems: 'center',
+      {activeTab === 'documents' ? (
+        <main style={{
+          maxWidth: '960px',
+          margin: '0 auto',
+          padding: '32px 24px 64px',
         }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {[
-              { key: '', label: '全部' },
-              { key: 'docx', label: 'Word' },
-              { key: 'pdf', label: 'PDF' },
-              { key: 'md', label: 'Markdown' },
-            ].map((t) => (
-              <button
-                key={t.key}
-                onClick={() => { setFilterType(t.key); setPage(1); }}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  border: '1px solid',
-                  borderColor: filterType === t.key ? 'var(--accent)' : 'var(--border-color)',
-                  background: filterType === t.key ? 'var(--accent)' : 'transparent',
-                  color: filterType === t.key ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                  fontWeight: 500,
-                }}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <input
-            type="text"
-            placeholder="搜索文件名..."
-            value={keyword}
-            onChange={(e) => { setKeyword(e.target.value); setPage(1); }}
-            style={{
-              flex: 1,
-              minWidth: '180px',
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--border-color)',
-              background: 'var(--bg-card)',
-              color: 'var(--text-primary)',
-              fontSize: '0.85rem',
-              outline: 'none',
-            }}
-          />
-        </div>
+          <UploadZone onUploadSuccess={fetchDocs} />
 
-        <DocumentList
-          documents={documents}
-          loading={loading}
-          onRefresh={fetchDocs}
-          onSelect={setSelectedDoc}
-        />
-
-        {totalPages > 1 && (
           <div style={{
             display: 'flex',
-            justifyContent: 'center',
-            gap: '8px',
-            marginTop: '28px',
+            gap: '12px',
+            marginBottom: '20px',
+            flexWrap: 'wrap',
+            alignItems: 'center',
           }}>
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
+            <div style={{ display: 'flex', gap: '8px' }}>
+              {[
+                { key: '', label: '全部' },
+                { key: 'docx', label: 'Word' },
+                { key: 'pdf', label: 'PDF' },
+                { key: 'md', label: 'Markdown' },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => { setFilterType(t.key); setPage(1); }}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '20px',
+                    border: '1px solid',
+                    borderColor: filterType === t.key ? 'var(--accent)' : 'var(--border-color)',
+                    background: filterType === t.key ? 'var(--accent)' : 'transparent',
+                    color: filterType === t.key ? 'var(--bg-primary)' : 'var(--text-secondary)',
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                    fontWeight: 500,
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              placeholder="搜索文件名..."
+              value={keyword}
+              onChange={(e) => { setKeyword(e.target.value); setPage(1); }}
               style={{
-                padding: '6px 14px',
+                flex: 1,
+                minWidth: '180px',
+                padding: '8px 14px',
                 borderRadius: 'var(--radius-sm)',
                 border: '1px solid var(--border-color)',
                 background: 'var(--bg-card)',
-                color: page === 1 ? 'var(--text-muted)' : 'var(--text-primary)',
-                cursor: page === 1 ? 'not-allowed' : 'pointer',
+                color: 'var(--text-primary)',
                 fontSize: '0.85rem',
+                outline: 'none',
               }}
-            >
-              上一页
-            </button>
-            <span style={{
-              padding: '6px 14px',
-              color: 'var(--text-secondary)',
-              fontSize: '0.85rem',
-            }}>
-              {page} / {totalPages}
-            </span>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border-color)',
-                background: 'var(--bg-card)',
-                color: page === totalPages ? 'var(--text-muted)' : 'var(--text-primary)',
-                cursor: page === totalPages ? 'not-allowed' : 'pointer',
-                fontSize: '0.85rem',
-              }}
-            >
-              下一页
-            </button>
+            />
           </div>
-        )}
-      </main>
+
+          <DocumentList
+            documents={documents}
+            loading={loading}
+            onRefresh={fetchDocs}
+            onSelect={setSelectedDoc}
+          />
+
+          {totalPages > 1 && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: '8px',
+              marginTop: '28px',
+            }}>
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-color)',
+                  background: 'var(--bg-card)',
+                  color: page === 1 ? 'var(--text-muted)' : 'var(--text-primary)',
+                  cursor: page === 1 ? 'not-allowed' : 'pointer',
+                  fontSize: '0.85rem',
+                }}
+              >
+                上一页
+              </button>
+              <span style={{
+                padding: '6px 14px',
+                color: 'var(--text-secondary)',
+                fontSize: '0.85rem',
+              }}>
+                {page} / {totalPages}
+              </span>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-color)',
+                  background: 'var(--bg-card)',
+                  color: page === totalPages ? 'var(--text-muted)' : 'var(--text-primary)',
+                  cursor: page === totalPages ? 'not-allowed' : 'pointer',
+                  fontSize: '0.85rem',
+                }}
+              >
+                下一页
+              </button>
+            </div>
+          )}
+        </main>
+      ) : (
+        <main style={{
+          maxWidth: '960px',
+          margin: '0 auto',
+          padding: '32px 24px 64px',
+        }}>
+          <SearchChat />
+        </main>
+      )}
 
       <DocumentViewer
         document={selectedDoc}

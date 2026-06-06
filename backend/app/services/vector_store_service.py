@@ -16,6 +16,7 @@
 - 兼顾搜索速度和召回率
 """
 
+import logging
 from typing import List, Optional, Dict, Any
 from dataclasses import dataclass
 from pymilvus import (
@@ -29,6 +30,9 @@ from pymilvus import (
 from app.core.config import get_settings
 
 settings = get_settings()
+
+# 配置日志
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -96,7 +100,7 @@ class VectorStoreService:
                 port=self.port
             )
         except Exception as e:
-            print(f"Milvus connection error: {e}")
+            logger.error(f"Milvus connection error: {e}")
             raise
     
     def _get_collection(self) -> Collection:
@@ -241,7 +245,7 @@ class VectorStoreService:
             document_id: 文档ID
             
         Returns:
-            int: 删除的记录数
+            int: 删除的记录数（实际查询到的数量，Milvus delete 不返回删除计数）
         """
         collection = self._get_collection()
         
@@ -253,15 +257,21 @@ class VectorStoreService:
         )
         
         if not results:
+            logger.debug(f"No vectors found for document_id={document_id}")
             return 0
         
         milvus_ids = [r["milvus_id"] for r in results]
         
         # 删除
         delete_expr = f"milvus_id in {milvus_ids}"
-        collection.delete(delete_expr)
-        
-        return len(milvus_ids)
+        try:
+            collection.delete(delete_expr)
+            collection.flush()  # 确保删除操作生效
+            logger.info(f"Deleted {len(milvus_ids)} vectors for document_id={document_id}")
+            return len(milvus_ids)
+        except Exception as e:
+            logger.error(f"Failed to delete vectors for document_id={document_id}: {e}")
+            return 0
     
     def delete_by_chunk_ids(self, chunk_ids: List[int]) -> int:
         """
@@ -271,20 +281,40 @@ class VectorStoreService:
             chunk_ids: Chunk ID 列表
             
         Returns:
-            int: 删除的记录数
+            int: 删除的记录数（实际查询到的数量，Milvus delete 不返回删除计数）
         """
         if not chunk_ids:
             return 0
         
         collection = self._get_collection()
+        collection.load()
         
-        # 构建删除表达式
+        # 先查询确认这些 chunk_id 是否存在
         ids_str = ",".join([str(cid) for cid in chunk_ids])
-        delete_expr = f"chunk_id in [{ids_str}]"
+        expr = f"chunk_id in [{ids_str}]"
         
-        collection.delete(delete_expr)
-        
-        return len(chunk_ids)
+        try:
+            results = collection.query(
+                expr=expr,
+                output_fields=["chunk_id"]
+            )
+            
+            if not results:
+                logger.debug(f"No vectors found for chunk_ids={chunk_ids}")
+                return 0
+            
+            actual_count = len(results)
+            
+            # 执行删除
+            collection.delete(expr)
+            collection.flush()  # 确保删除操作生效
+            
+            logger.info(f"Deleted {actual_count} vectors for {len(chunk_ids)} chunk_ids")
+            return actual_count
+            
+        except Exception as e:
+            logger.error(f"Failed to delete vectors for chunk_ids={chunk_ids}: {e}")
+            return 0
     
     def search(
         self,

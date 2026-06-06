@@ -9,7 +9,7 @@ from app.schemas.document import DocumentCreate, DocumentUpdate, DocumentRespons
 from app.services.file_service import FileService
 from app.services.pipeline_service import ProcessingPipeline, create_pipeline, AsyncTaskManager
 
-router = APIRouter(prefix="/documents", tags=["documents"])
+router = APIRouter(tags=["documents"])
 
 @router.post("/upload", response_model=DocumentResponse)
 async def upload_document(
