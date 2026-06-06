@@ -1,0 +1,260 @@
+# ============================================
+# RAG 项目 .gitignore 配置
+# 基于 Python + Node.js + Docker 技术栈
+# ============================================
+
+# ============================================
+# 1. 敏感信息 - 最高优先级
+# ============================================
+# 环境变量文件（包含密码、API密钥等）
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+
+# 密钥与证书
+*.pem
+*.key
+*.crt
+*.p12
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+
+# 配置文件（可能包含敏感信息）
+config.ini
+config.yaml
+config.yml
+secrets.json
+credentials.json
+service-account.json
+
+# ============================================
+# 2. Python 项目
+# ============================================
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv/
+virtualenv/
+
+# Python 字节码文件
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 打包分发
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 测试与覆盖率
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# 类型检查
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# ============================================
+# 3. Node.js 项目
+# ============================================
+# 依赖目录
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# 包管理器锁定文件（根据团队需求决定是否忽略）
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# 构建输出
+dist/
+dist-ssr/
+build/
+*.local
+
+# 缓存
+.eslintcache
+.stylelintcache
+.parcel-cache
+
+# Vite
+*.timestamp-*.mjs
+
+# ============================================
+# 4. IDE 和编辑器
+# ============================================
+# VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# PyCharm / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+.#*
+
+# ============================================
+# 5. 操作系统文件
+# ============================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.stackdump
+
+# Linux
+*~
+.nfs*
+
+# ============================================
+# 6. 日志和数据库
+# ============================================
+# 日志文件
+logs/
+*.log
+*.log.*
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ============================================
+# 7. Docker
+# ============================================
+# Docker 数据卷
+docker/data/
+docker/volumes/
+
+# Docker Compose 覆盖文件（可能包含环境变量）
+docker-compose.override.yml
+docker-compose.*.yml
+!docker-compose.yml
+
+# ============================================
+# 8. 项目特定文件
+# ============================================
+# 上传文件存储目录
+uploads/
+storage/
+
+# 临时文件
+temp/
+tmp/
+*.tmp
+
+# 缓存文件
+cache/
+.cached/
+
+# 静态文件收集（Django等）
+staticfiles/
+media/
+
+# ============================================
+# 9. 文档生成
+# ============================================
+# API 文档
+apidoc/
+swagger/
+
+# 文档构建
+site/
+docs/_build/
+
+# ============================================
+# 10. 其他
+# ============================================
+# 本地配置文件
+.local
+
+# 备份文件
+*.bak
+*.backup
+*.orig
+
+# 压缩文件
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# 可执行文件
+*.exe
+*.dll
+*.so
+*.dylib
+
+# 二进制文件
+*.bin
+*.dat
